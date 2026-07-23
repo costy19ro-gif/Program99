@@ -455,5 +455,86 @@ for s in toate_selectiile:
             f"Sursă: {s['sursa']}"
         )
 
+def filtreaza(selectii, conditie, limita=2):
+    """Returnează primele N selecții care îndeplinesc condiția."""
+    rezultate = []
+    for s in selectii:
+        if conditie(s):
+            rezultate.append(s)
+        if len(rezultate) >= limita:
+            break
+    return rezultate
+def meciuri_sigur(selectii):
+    return filtreaza(
+        selectii,
+        lambda s: (
+            prob_to_cota(s["prob"]["p1"]) >= 1.30 or
+            prob_to_cota(s["prob"]["px"]) >= 1.30 or
+            prob_to_cota(s["prob"]["p1"] + s["prob"]["px"]) >= 1.30 or
+            prob_to_cota(s["prob"]["px"] + s["prob"]["p2"]) >= 1.30
+        ),
+        limita=2
+    )
+def meciuri_goluri(selectii):
+    return filtreaza(
+        selectii,
+        lambda s: (
+            s["prob"]["p_o25"] >= 0.55 or
+            (s["prob"]["lam_h"] + s["prob"]["lam_a"]) >= 1.5
+        ),
+        limita=2
+    )
+def meciuri_prima_repriza(selectii):
+    return filtreaza(
+        selectii,
+        lambda s: (
+            s["prob"]["lam_h"] >= 0.35 or
+            s["prob"]["lam_a"] >= 0.35 or
+            (s["prob"]["lam_h"] + s["prob"]["lam_a"]) >= 0.60
+        ),
+        limita=2
+    )
+def meciuri_gg(selectii):
+    return filtreaza(
+        selectii,
+        lambda s: s["prob"]["p_gg"] >= 0.50,
+        limita=2
+    )
+def grupare_pe_zile(selectii):
+    zile = {}
+    for s in selectii:
+        zi = s["data"]  # format dd.mm
+        if zi not in zile:
+            zile[zi] = []
+        zile[zi].append(s)
+    return zile
+def program99(selectii):
+    zile = grupare_pe_zile(selectii)
+    rezultat = {}
+
+    for zi, meciuri in list(zile.items())[:3]:  # primele 3 zile
+        rezultat[zi] = {
+            "sigur": meciuri_sigur(meciuri),
+            "goluri": meciuri_goluri(meciuri),
+            "prima_repriza": meciuri_prima_repriza(meciuri),
+            "gg": meciuri_gg(meciuri)
+        }
+
+    return rezultat
+rez = program99(toate_selectiile)
+
+st.subheader("🟢 Program 99 — Selecții automate pe 3 zile")
+
+for zi, cats in rez.items():
+    st.markdown(f"### 📅 Ziua {zi}")
+
+    for nume, lista in cats.items():
+        st.markdown(f"#### 🔹 {nume.upper()}")
+        if lista:
+            for s in lista:
+                st.markdown(f"- {s['home']} vs {s['away']} ({s['data']} {s['ora']})")
+        else:
+            st.warning("Nimic găsit.")
+
 st.markdown("---")
 st.caption("⚠️ BetMachine Pro - Program 33 folosește modele statistice Poisson. Jucați responsabil. 18+")
