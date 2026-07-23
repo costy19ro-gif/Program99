@@ -353,20 +353,21 @@ with status_col1:
 
 # ── Sursa 2: football-data.org (alte ligi active) ────────
 with st.spinner("⏳ Se descarcă alte ligi din football-data.org..."):
-   LIGI_FD = [
-    "PL",   # Premier League
-    "PD",   # La Liga
-    "SA",   # Serie A
-    "BL1",  # Bundesliga
-    "FL1",  # Ligue 1
-    "DED",  # Eredivisie
-    "PPL",  # Portugal
-    "SPL",  # Scotland
-    "MLS",  # USA
-    "BSA",  # Brazil
-    "J1",   # Japan
-    "KSL"   # Korea
+    LIGI_FD = [
+        "PL",   # Premier League
+        "PD",   # La Liga
+        "SA",   # Serie A
+        "BL1",  # Bundesliga
+        "FL1",  # Ligue 1
+        "DED",  # Eredivisie
+        "PPL",  # Portugal
+        "SPL",  # Scotland
+        "MLS",  # USA
+        "BSA",  # Brazil
+        "J1",   # Japan
+        "KSL"   # Korea
     ]
+
     meciuri_fd_total = []
     for cod in LIGI_FD:
         matches = get_fd_matches(cod)
