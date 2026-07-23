@@ -351,7 +351,7 @@ with status_col1:
     else:
         st.error("❌ worldcup26.ir: nu s-a putut conecta")
 
-# ── Sursa 2: football-data.org (alte ligi active) ────────
+# ── Sursa 2: football-data.org (alte ligi active și diversificate) ────────
 with st.spinner("⏳ Se descarcă alte ligi din football-data.org..."):
     LIGI_FD = [
         "PL",   # Premier League
@@ -364,19 +364,34 @@ with st.spinner("⏳ Se descarcă alte ligi din football-data.org..."):
         "SPL",  # Scotland
         "MLS",  # USA
         "BSA",  # Brazil
+        "CLA",  # Copa Libertadores
         "J1",   # Japan
-        "KSL"   # Korea
+        "KSL",  # Korea
+        "EGY",  # Egypt
+        "TUN"   # Tunisia
     ]
 
     meciuri_fd_total = []
+    ligi_active = []
+
     for cod in LIGI_FD:
         matches = get_fd_matches(cod)
-        if matches:
-            standings_raw = get_fd_standings(cod)
-            rows = []
-            for sg in standings_raw:
-                rows.extend(sg.get("table", []))
-            meciuri_fd_total.extend(proceseaza_meciuri_fd(matches, rows))
+        if not matches:
+            continue  # sari peste liga inactivă
+
+        standings_raw = get_fd_standings(cod)
+        rows = []
+        for sg in standings_raw:
+            rows.extend(sg.get("table", []))
+
+        meciuri_fd_total.extend(proceseaza_meciuri_fd(matches, rows))
+        ligi_active.append(cod)
+
+    # log vizual pentru verificare
+    if ligi_active:
+        st.info(f"🏆 Ligi active detectate: {', '.join(ligi_active)}")
+    else:
+        st.warning("⚠️ Nicio ligă activă detectată în perioada selectată.")
 
 with status_col2:
     if meciuri_fd_total:
