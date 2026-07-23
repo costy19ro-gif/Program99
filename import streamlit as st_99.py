@@ -366,7 +366,7 @@ with st.spinner("⏳ Se descarcă alte ligi din football-data.org..."):
     "BSA",  # Brazil
     "J1",   # Japan
     "KSL"   # Korea
-]
+    ]
     meciuri_fd_total = []
     for cod in LIGI_FD:
         matches = get_fd_matches(cod)
