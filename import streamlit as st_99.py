@@ -355,6 +355,7 @@ with status_col1:
 with st.spinner("⏳ Se descarcă alte ligi din football-data.org..."):
     LIGI_FD = [
         "PL",   # Premier League
+        "CL",   # UEFA Champions League
         "PD",   # La Liga
         "SA",   # Serie A
         "BL1",  # Bundesliga
